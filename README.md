@@ -1,7 +1,6 @@
-<h1 align="center">👋 Hi, I'm Yehia Islam</h1>
+<h1 align="center">👋 Hi, I'm Yehia Metwally</h1>
 <h4 align="center">
-💻 Software Engineering student @ LUT University | Hack Club founder | Sometimes adulting, mostly coding 🤓 <br>
-🇫🇮 Lahti, Finland &nbsp;·&nbsp; from Alexandria, Egypt 🇪🇬
+
 </h4>
 
 ---
