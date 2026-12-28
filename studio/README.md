@@ -8,7 +8,7 @@ Everything in the README is drawn by Python, with no libraries.
 | `props.py` | the pyramid, the sauna, the camel in a scarf |
 | `build.py` | the posters: `python3 studio/build.py` |
 | `cards.json` | the words on the CV and project cards, oldest first |
-| `songs.py` | finds my most played songs and redraws the record |
+| `songs.py` | draws the record from `songs.json`: `python3 studio/songs.py` |
 
 ## Add a card
 
@@ -25,25 +25,12 @@ The CV and project cards come from `cards.json`, oldest first. Something new goe
 }
 ```
 
-Then run `python3 studio/build.py` and push. The README row, the order and the number on the title card follow by themselves. Add a `"link"` if the card should open something.
+Commit it on GitHub and the rest follows by itself: the drawing, the README row, the order and the number on the title card. On your own machine, run `python3 studio/build.py` and push. Add a `"link"` if the card should open something.
 
 A new card gets a stock drawing. To give it its own, write a function in `build.py` and list it in `DRAWINGS` under the same `name`.
 
-## Keep the songs fresh
+## The songs
 
-**Apple Music**, on a Mac signed in to git:
+`songs.json` holds three songs: the top Arabic one, the top English one and the top one without lyrics. Once a week Claude looks at my Apple Music and my Spotify and updates it.
 
-```bash
-git clone https://github.com/Pilotwar81/Pilotwar81 ~/yaya-readme
-~/yaya-readme/studio/install_mac.sh
-```
-
-It reads play counts from the Music app every evening and pushes when the top songs change. The first week it only takes notes.
-
-**Spotify**, in GitHub's cloud. Spotify's own API needs Premium, so this goes through [Last.fm](https://www.last.fm), which is free:
-
-1. Make a Last.fm account and connect Spotify in its settings, under Applications.
-2. Get a key at [last.fm/api/account/create](https://www.last.fm/api/account/create).
-3. In this repo, open Settings, then Secrets and variables, then Actions. Add a variable `LASTFM_USER` and a secret `LASTFM_KEY`.
-
-The `songs` workflow stays asleep until `LASTFM_USER` exists.
+When `songs.json` or `cards.json` changes on GitHub, the `draw` workflow draws the pictures again and updates the README. So editing them on github.com is enough.

@@ -68,7 +68,7 @@ My most played song in Arabic, in English and without lyrics. Play count decides
 <!-- songs:start -->
 <img src="images/songs.svg" width="805" alt="On repeat. Arabic: 007 by Abo El Anwar. English: Way Too Self Aware (Remix) by Ian Asher. No lyrics: El Odissa by EL Waili" />
 
-Arabic: [007, Abo El Anwar](https://music.apple.com/fi/search?term=007%20Abo%20El%20Anwar) · English: [Way Too Self Aware (Remix), Ian Asher](https://music.apple.com/fi/album/way-too-self-aware-remix/6771198461?i=6771198463) · No lyrics: [El Odissa, EL Waili](https://music.apple.com/fi/album/el-odissa/6766312147?i=6766312148)
+Arabic: [007, Abo El Anwar](https://music.apple.com/fi/album/007/6820098707?i=6820098847) · English: [Way Too Self Aware (Remix), Ian Asher](https://music.apple.com/fi/album/way-too-self-aware-remix/6771198461?i=6771198463) · No lyrics: [El Odissa, EL Waili](https://music.apple.com/fi/album/el-odissa/6766312147?i=6766312148)
 <!-- songs:end -->
 
 ## Say hi

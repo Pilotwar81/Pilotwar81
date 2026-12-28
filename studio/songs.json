@@ -1,22 +1,20 @@
 {
-  "apple": {
-    "arabic": {
-      "title": "007",
-      "artist": "Abo El Anwar",
-      "plays": 78,
-      "link": "https://music.apple.com/fi/search?term=007%20Abo%20El%20Anwar"
-    },
-    "english": {
-      "title": "Way Too Self Aware (Remix)",
-      "artist": "Ian Asher",
-      "plays": 20,
-      "link": "https://music.apple.com/fi/album/way-too-self-aware-remix/6771198461?i=6771198463"
-    },
-    "no lyrics": {
-      "title": "El Odissa",
-      "artist": "EL Waili",
-      "plays": 17,
-      "link": "https://music.apple.com/fi/album/el-odissa/6766312147?i=6766312148"
-    }
+  "arabic": {
+    "title": "007",
+    "artist": "Abo El Anwar",
+    "count": "78 plays",
+    "link": "https://music.apple.com/fi/album/007/6820098707?i=6820098847"
+  },
+  "english": {
+    "title": "Way Too Self Aware (Remix)",
+    "artist": "Ian Asher",
+    "count": "20 plays",
+    "link": "https://music.apple.com/fi/album/way-too-self-aware-remix/6771198461?i=6771198463"
+  },
+  "no lyrics": {
+    "title": "El Odissa",
+    "artist": "EL Waili",
+    "count": "17 plays",
+    "link": "https://music.apple.com/fi/album/el-odissa/6766312147?i=6766312148"
   }
 }

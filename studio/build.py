@@ -513,7 +513,7 @@ def songs(picks):
             name, wide = fit(p, title, 300, y + 31, 16.5, 330, INK)
             out += name + fit(p, "- " + artist if spell(artist) is not None else artist, 312 + wide, y + 31, 10.5, 468 - wide, "#6a665c")[0]
             if plays:
-                out += ink(p.write(f"{plays} PLAYS", 780, y + 3, 9, "end"), colors[k], 2)
+                out += ink(p.write(plays, 780, y + 3, 9, "end"), colors[k], 2)
         return out + ink(p.write("PICKED BY A PYTHON SCRIPT, NOT BY MY EGO", 300, 268, 8.4), "#6a665c", 1.7)
 
     def dj(k):
@@ -528,7 +528,7 @@ def songs(picks):
             return out + note(p, 50 + k * 2, 66 - k * 5, ORANGE, .9) + note(p, 226 - k, 60 - ((k + 2) % 4) * 5, BLUE, .8)
         return draw
     css = f"@keyframes spin{{to{{transform:rotate(360deg)}}}}.v{{transform-origin:{cx}px {cy}px;animation:spin 5s linear infinite}}" + flip_css("m", 4, 160)
-    said = "; ".join(f"{label.lower()}: {title} by {artist}" + (f", {plays} plays" if plays else "") for label, title, artist, plays in picks)
+    said = "; ".join(f"{label.lower()}: {title} by {artist}" + (f", {plays}" if plays else "") for label, title, artist, plays in picks)
     return poster("songs", w, h, flip("m", [dj(k)(Hand(90 + k)) for k in range(4)]) + f'<g class="v">{record(Hand(44))}</g>' + boil(words, seed=46), css,
                   f"On repeat. {said}. Picked by a Python script.", PAPER, edge=INK, still=",.m0")
 
