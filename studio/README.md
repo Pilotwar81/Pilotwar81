@@ -1,0 +1,30 @@
+# studio
+
+Everything in the README is drawn by Python, with no libraries.
+
+| File | What it does |
+|---|---|
+| `doodle.py` | the shaky hand: a marker alphabet, stick figures, wobble, flipbooks |
+| `props.py` | the pigeon, the pyramid, the camel in a scarf |
+| `build.py` | the notebook posters: `python3 studio/build.py` |
+| `terminal.py` | the ASCII half: `python3 studio/terminal.py` |
+| `songs.py` | finds my most played songs and redraws the record |
+
+## Keep the songs fresh
+
+**Apple Music**, on a Mac signed in to git:
+
+```bash
+git clone https://github.com/Pilotwar81/Pilotwar81 ~/yaya-readme
+~/yaya-readme/studio/install_mac.sh
+```
+
+It reads play counts from the Music app every evening and pushes when the top songs change. The first week it only takes notes.
+
+**Spotify**, in GitHub's cloud. Spotify's own API needs Premium, so this goes through [Last.fm](https://www.last.fm), which is free:
+
+1. Make a Last.fm account and connect Spotify in its settings, under Applications.
+2. Get a key at [last.fm/api/account/create](https://www.last.fm/api/account/create).
+3. In this repo, open Settings, then Secrets and variables, then Actions. Add a variable `LASTFM_USER` and a secret `LASTFM_KEY`.
+
+The `songs` workflow stays asleep until `LASTFM_USER` exists.
