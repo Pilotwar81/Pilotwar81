@@ -19,6 +19,6 @@ jobs:
           LASTFM_USER: ${{ vars.LASTFM_USER }}
           LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
         run: |
-          git config user.name "the pigeon"
+          git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 studio/songs.py --push

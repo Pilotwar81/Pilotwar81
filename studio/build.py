@@ -1,47 +1,46 @@
 """Draws the notebook half of the README. Run it with: python studio/build.py"""
+import json
 import math
 import random
+import re
 import sys
 from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from doodle import Hand, boil, flip, flip_css, ink, measure, person, poster, spell  # noqa: E402
-from props import (BLUE, GREEN, INK, NIGHT, ORANGE, PAPER, PINK, WHITE, YELLOW, camel, laptop, note, pigeon, pyramid, sauna, sign, smoke, splat,
-                   spruce)  # noqa: E402
+from props import (BLUE, GREEN, INK, NIGHT, ORANGE, PAPER, PINK, WHITE, YELLOW, camel, laptop, note, pyramid, sauna, sign, smoke, spruce)  # noqa: E402
 
 IMAGES = Path(__file__).parent.parent / "images"
 GROUND = 168
 
 
-def card(name, tag, corner, title, lines, scene=None, frames=(), ms=170, *, bg=PAPER, fg=INK, accent=ORANGE, css="", extra="", alt=""):
-    """One small poster: a commit tag, a drawing, and what actually happened."""
-    w, h = 265, 244
-    seed = sum(map(ord, name)) + len(title)
-    for text, size in [(title, 11.2)] + [(line, 8) for line in lines]:
-        if measure(text, size) > w - 32:
-            print(f"   too wide in {name}: {text} ({measure(text, size):.0f} px)")
+def card(entry, *, scene=None, frames=(), ms=170, bg=PAPER, fg=INK, accent=ORANGE, css="", extra=""):
+    """One small poster: a commit tag, a drawing, and what actually happened. The words come from cards.json."""
+    w, h, room = 265, 244, 231
+    tag, corner, title = entry["tag"], entry["corner"], entry["title"]
+    seed = sum(map(ord, entry["name"])) + len(title)
 
     def words(p):
         chip = measure(tag, 10) + 16
         out = ink(p.line([(15, 14), (15 + chip, 13), (16 + chip, 34), (14, 35)], close=True, wob=.9), accent, 2.6, accent)
         out += ink(p.write(tag, 23, 29.4, 10), bg if accent != WHITE else INK, 2.4) + ink(p.write(corner, w - 17, 29, 8.5, "end"), accent, 1.9)
         out += ink(p.line([(16, GROUND), (90, GROUND), (170, GROUND), (w - 16, GROUND)], True, .9), fg, 2.8)
-        out += ink(p.write(title, 18, 194, 11.2), fg, 2.5)
-        return out + "".join(ink(p.write(line, 18, 212 + k * 15, 8), fg, 1.65) for k, line in enumerate(lines))
+        out += fit(p, title, 18, 194, 11.2, room, fg, 2.5)[0]
+        return out + "".join(fit(p, line, 18, 212 + k * 15, 8, room, fg, 1.65)[0] for k, line in enumerate(entry["lines"][:2]))
 
     body = boil(lambda p: words(p) + (scene(p) if scene else ""), seed=seed)
     if frames:
         css += flip_css("m", len(frames), ms)
         body += flip("m", [f(Hand(seed * 7 + k)) for k, f in enumerate(frames)])
-    return poster(name, w, h, body + extra, css, alt, bg, edge=fg if bg == PAPER else bg, seed=seed, still=",.m0")
+    return poster(entry["name"], w, h, body + extra, css, entry["alt"], bg, edge=fg if bg == PAPER else bg, seed=seed, still=",.m0")
 
 
-# ---------------------------------------------------------------- same guy, drawn by hand
+# ---------------------------------------------------------------- hello
 
 def hello():
     """He lives in Lahti. There is a pyramid. Nobody talks about it."""
-    w, h, floor, loop, x0, x1 = 805, 356, 240, 15.0, -60, 870
+    w, h, floor, loop, x0, x1 = 805, 262, 240, 15.0, -60, 870
     soft, path = "#a9c4ea", [(17, 41), (5, 41), (-10, 41), (-17, 37), (-6, 33), (10, 36)]
 
     def lahti(p):
@@ -49,19 +48,10 @@ def hello():
                                                               (522, 52, soft), (676, 58, soft), (704, 86, WHITE), (742, 62, soft), (776, 78, WHITE)))
         out += sign(p, 146, floor, "LAHTI", WHITE, BLUE, 11) + sauna(p, 214, floor, WHITE, YELLOW) + smoke(p, 252, floor - 50, soft)
         out += pyramid(p, 338, floor, 128, 84, WHITE) + camel(p, 598, floor, WHITE, BLUE, ORANGE)
-        out += ink(p.write("RANDOMLY EGYPTIAN", 448, 160, 9.5), YELLOW, 2) + ink(p.line([(444, 158), (432, 162), (424, 172)], True) + p.line([(424, 163), (424, 173), (433, 170)]), YELLOW, 2.4)
         return out + ink(p.line([(6 + k * 66, floor) for k in range(13)], True, .9), WHITE, 3)
 
     def words(p):
-        out = ink(p.write("HI, I'M YAYA", 34, 84, 56), WHITE, 9.5)
-        out += ink(p.write("SAME GUY, DRAWN BY HAND. ONE PIGEON PROBLEM.", 36, 122, 15), WHITE, 2.9)
-        out += ink("".join(p.line([(0, y), (270, y), (540, y), (w, y)], True, 1) for y in (260, 291, 322)), "#7fa6dc", 2.4)
-        lines = (("SOFTWARE + SYSTEMS ENGINEERING @ LUT UNIVERSITY", "DONE IN: 2029"), ("BUILDING ZEYADA.AI, SO AI GETS EVERY DIALECT", "STAGE: CONCEPT"),
-                 ("INTO RUNNING, HYROX AND (SOON) DRUMS", "NEIGHBOURS: WARNED"))
-        for k, (line, status) in enumerate(lines):
-            y = 282 + k * 31
-            out += ink(p.write(str(k + 1), 22, y, 13), YELLOW, 2.8) + ink(p.write(line, 48, y, 12.5), WHITE, 2.4) + ink(p.write(status, 782, y, 10, "end"), "#c4d8f4", 2)
-        return out
+        return ink(p.write("HI, I'M YAYA", 34, 97, 60), WHITE, 10)
 
     def bib(p):
         out = ink(p.box(0, 0, 148, 92, 1.6), INK, 3, WHITE) + f'<path d="M2 2h144v19h-144z" fill="{ORANGE}"/>'
@@ -77,45 +67,56 @@ def hello():
             return you + laptop(p, 19, -55, WHITE, YELLOW)
         return draw
 
-    css = flip_css("r", 6, 130) + flip_css("f", 2, 130)
+    css = flip_css("r", 6, 130)
     css += f"@keyframes go{{from{{transform:translateX({x0}px)}}to{{transform:translateX({x1}px)}}}}.go{{animation:go {loop}s linear infinite}}"
-    drops = ""
-    # the pigeon misses. every time.
-    for k, (x, y) in enumerate(((146, 180), (252, 190), (402, 155), (628, 176), (704, 152))):
-        t, fall, top = (x + 70 - x0) / (x1 - x0) * 100, 2.6, 150 - y
-        css += (f"@keyframes d{k}{{0%,{t:.2f}%{{opacity:0;transform:translateY({top}px)}}{t + .01:.2f}%{{opacity:1;transform:translateY({top}px);"
-                f"animation-timing-function:ease-in}}{t + fall:.2f}%{{opacity:1;transform:none}}{t + fall + .01:.2f}%,100%{{opacity:0}}}}"
-                f".d{k}{{opacity:0;animation:d{k} {loop}s linear infinite}}"
-                f"@keyframes s{k}{{0%{{opacity:0}}{t + fall:.2f}%{{opacity:1}}98%,100%{{opacity:0}}}}.s{k}{{opacity:0;animation:s{k} {loop}s step-end infinite}}")
-        drops += f'<g class="d{k}">{ink(f"M{x} {y - 9}q3.4 7 0 9q-3.4 -2 0 -9z", WHITE, 2, WHITE)}</g><g class="s{k}">{splat(Hand(k), x, y, WHITE)}</g>'
     css += "@keyframes snow{from{transform:translateY(0)}to{transform:translateY(116px)}}"
     rng, flakes = random.Random(4), ""
     for k in range(3):
         css += f".n{k}{{animation:snow {4.4 + k * 1.4:.1f}s linear infinite}}"
         dots = "".join(f"M{rng.uniform(8, 798):.0f} {126 + i * 5.3:.0f}l.1 .1" for i in range(22))
         flakes += f'<g class="n{k}">' + "".join(f'<path d="{dots}" transform="translate(0 {dy})" stroke="{WHITE}" stroke-width="{2.6 + k * .9:.1f}" stroke-linecap="round"/>' for dy in (0, -116)) + "</g>"
-    bird = flip("f", [pigeon(Hand(3), -70, -84, 1, WHITE, BLUE, .95), pigeon(Hand(5), -70, -84, -1, WHITE, BLUE, .95)])
-    body = f'<svg x="0" y="126" width="{w}" height="113" viewBox="0 126 {w} 113" opacity=".8">{flakes}</svg>' + boil(lahti, seed=2) + boil(words, seed=5) + boil(bib, seed=8) + drops
-    body += f'<g class="go"><g transform="translate(0 {floor})">{bird}{flip("r", [walk(k)(Hand(40 + k)) for k in range(6)])}</g></g>'
-    return poster("hello", w, h, body, css, "Hi, I'm Yaya. Same guy, drawn by hand, one pigeon problem. He walks through snowy Lahti typing on his laptop, past spruces, a sauna, "
-                  "a random pyramid and a camel in a scarf, while a pigeon drops things on everything except him. Software and systems engineering at LUT University, done in 2029. "
-                  "Building Zeyada.ai, so AI gets every dialect, concept stage. Into running, Hyrox and soon drums, neighbours warned.", BLUE, still=",.r0,.f0")
+    body = f'<svg x="0" y="126" width="{w}" height="113" viewBox="0 126 {w} 113" opacity=".8">{flakes}</svg>' + boil(lahti, seed=2) + boil(words, seed=5) + boil(bib, seed=8)
+    body += f'<g class="go"><g transform="translate(0 {floor})">{flip("r", [walk(k)(Hand(40 + k)) for k in range(6)])}</g></g>'
+    return poster("hello", w, h, body, css, "Hi, I'm Yaya. He walks through snowy Lahti typing on his laptop, past spruces, a sauna, a pyramid and a camel in a scarf.", BLUE, still=",.r0")
 
 
-# ---------------------------------------------------------------- the CV, in 8 commits
+# ---------------------------------------------------------------- the CV, in commits
 
-def log():
+def log(n):
+    """The title card. n commits so far, and an empty circle for the next one."""
     w, h = 265, 244
-    dots = [(26 + k * 30.5, 212 - (22 if k in (2, 3, 4) else 0)) for k in range(8)]
+    step = 213.5 / n
+    r = min(7.5, step * .36)
+    dots = [(26 + k * step, 212 - (22 if 2 <= k <= 4 and n > 5 else 0)) for k in range(n)]
+    end = (239.5, 212)
 
     def words(p):
-        out = "".join(ink(p.write(line, 20, 58 + k * 47, 34), INK, 7) for k, line in enumerate(("MY CV", "IN 8", "COMMITS")))
-        rail = p.line([dots[0], dots[1], (117, 212), (178, 212), dots[5], dots[6], dots[7]], True, .8)
-        branch = p.line([dots[1], (74, 196), dots[2], dots[3], dots[4], (164, 196), dots[5]], True, .8)
-        return out + ink(rail + branch, INK, 4) + "".join(ink(p.circle(*d, 7.5), INK, 4, ORANGE) for d in dots) + ink(p.write("0 ROLLBACKS", 136, 107, 9), WHITE, 2.2)
+        out = "".join(ink(p.write(line, 20, 58 + k * 47, 34), INK, 7) for k, line in enumerate(("MY CV", f"IN {n}", "COMMITS")))
+        rail = p.line([dots[0], (100, 212), (170, 212), dots[-1]], True, .8)
+        if n > 5:
+            rail += p.line([dots[1], ((dots[1][0] + dots[2][0]) / 2, 196), dots[2], dots[3], dots[4], ((dots[4][0] + dots[5][0]) / 2, 196), dots[5]], True, .8)
+        x, gap = dots[-1][0] + r + 4, end[0] - r - 2
+        return out + ink(rail, INK, 4) + ink("".join(p.line([(k, 212), (k + 2.5, 212)], wob=.2) for k in range(round(x), round(gap), 6)), INK, 3) + ink(
+            p.circle(*end, r), INK, 2.4) + "".join(ink(p.circle(*d, r), INK, 4, ORANGE) for d in dots) + ink(p.write("0 ROLLBACKS", 136, 107, 9), WHITE, 2.2)
 
-    pages = ["".join(ink(Hand(k * 9 + i).circle(*d, 7.5), INK, 4, WHITE) for i, d in enumerate(dots[:k + 1])) for k in range(8)]
-    return poster("cv-0", w, h, boil(words, seed=77) + flip("m", pages), flip_css("m", 8, 420), "My CV in 8 commits. 0 rollbacks.", ORANGE, seed=20, still=",.m7")
+    pages = ["".join(ink(Hand(k * 9 + i).circle(*d, r), INK, 4, WHITE) for i, d in enumerate(dots[:k + 1])) for k in range(n)]
+    return poster("cv", w, h, boil(words, seed=77) + flip("m", pages), flip_css("m", n, 420), f"My CV in {n} commits. 0 rollbacks.", ORANGE, seed=20, still=f",.m{n - 1}")
+
+
+def stock(k):
+    """The drawing for a new card, until it gets its own."""
+    bg, fg, accent = ((PAPER, INK, BLUE), (NIGHT, WHITE, YELLOW), (YELLOW, INK, BLUE), (BLUE, WHITE, YELLOW), (PAPER, INK, GREEN), (ORANGE, INK, WHITE))[k % 6]
+
+    def cheer(i):
+        up = (0, 13, 18, 11)[i]
+
+        def draw(p):
+            out = ink(p.line([(128, 62), (232, 58), (235, 138), (126, 141)], close=True), fg, 3.4, accent if accent != fg else ORANGE) + ink(p.write("+1", 180, 120, 42, "middle"), bg, 9)
+            out += person(p, (72, GROUND - 40 - up), feet=((-9, 40), (9, 40)) if not up else ((-14, 33), (13, 35)), hands=((-17, -25), (17, -25)) if up else ((-23, 6), (23, 6)), elbows=(-1, 1),
+                          color=fg, skin=bg, hat=accent if accent != fg else ORANGE, mouth="oh" if up else "smile")
+            return out + (ink("".join(p.line([(72 + x, 156), (72 + x * 1.5, 160)]) for x in (-20, 20)), accent, 3) if i == 0 else "")
+        return draw
+    return dict(frames=[cheer(i) for i in range(4)], ms=170, bg=bg, fg=fg, accent=accent)
 
 
 def freelance():
@@ -138,9 +139,7 @@ def freelance():
             site += ink(p.write("SHOP", 206, y + 7, 9.5, "middle"), INK, 2)
             return ink(cords, INK, 2.2) + out + site
         return f
-    return card("cv-1", "INIT", "2021-2023", "FREELANCE DEV + DESIGNER", ["PULLED LANDING PAGES AND WEB", "SHOPS LIVE FOR REAL CLIENTS."],
-                tower, [haul(*m) for m in moves], 150, accent=ORANGE,
-                alt="Init: freelance developer and designer, 2021 to 2023. Pulled landing pages and web shops live for real clients.")
+    return dict(scene=tower, frames=[haul(*m) for m in moves], ms=150, accent=ORANGE)
 
 
 def hack_club():
@@ -162,9 +161,7 @@ def hack_club():
             return ink(sled, WHITE, 3.8) + heads + wheels + ink(dash + wind, "#6d7078", 2.4) + person(
                 p, (84, 128 + hop), lean=55, nod=-22, feet=steps[k], hands=((26, 2), (29, -8)), color=WHITE, skin=NIGHT, hat=YELLOW, mouth="ouch")
         return draw
-    return card("cv-2", "FEAT", "2024-2026", "HACK CLUB ALEXANDRIA", ["FOUNDED IT. PUSHED 20+ PEOPLE", "INTO CODING, WORKSHOP BY WORKSHOP."],
-                None, [f(k) for k in range(4)], 140, bg=NIGHT, fg=WHITE, accent=YELLOW,
-                alt="Feat: founder and leader of Hack Club Alexandria, 2024 to 2026. Pushed more than 20 people into coding with hands-on workshops.")
+    return dict(frames=[f(k) for k in range(4)], ms=140, bg=NIGHT, fg=WHITE, accent=YELLOW)
 
 
 def model_un():
@@ -186,9 +183,7 @@ def model_un():
             return ink(rope, BLUE, 3.4) + ink(sled, INK, 4) + pc + ink(face, INK, 2.2) + puff + person(
                 p, hip, lean=-24, nod=20, feet=((26, 37), (10, 37)), hands=grip[k], hat=BLUE, skin=WHITE, color=INK, mouth="ouch", toes=(-20, -10))
         return draw
-    return card("cv-3", "FIX", "2025-2026", "IT + MEDIA, IEPMUN", ["DRAGGED A MODEL UN'S TECH THROUGH", "10 COMMITTEE SESSIONS. NOTHING DIED."],
-                None, [f(k) for k in range(4)], 170, bg=YELLOW, accent=BLUE,
-                alt="Fix: IT and media specialist at the AASTMT IEPMUN Model UN conference, 2025 to 2026. Ran registration and IT through 10 committee sessions with no major disruption.")
+    return dict(frames=[f(k) for k in range(4)], ms=170, bg=YELLOW, accent=BLUE)
 
 
 def university():
@@ -219,9 +214,7 @@ def university():
                 out += ink(p.write("STACK OVERFLOW", 132, 74 if k % 2 else 76, 11, "middle"), YELLOW, 2.6)
             return out
         return draw
-    return card("cv-4", "BUILD", "2026-2029", "LUT UNIVERSITY", ["BSC SOFTWARE + SYSTEMS ENGINEERING.", "STUDY, SLEEP, STACK, REPEAT."],
-                None, [f(k) for k in range(10)], 420, bg=BLUE, fg=WHITE, accent=YELLOW,
-                alt="Build: BSc in software and systems engineering at LUT University, 2026 to 2029. Books on maths, Linux, Python, accessibility, software and statistics stack up until they overflow.")
+    return dict(frames=[f(k) for k in range(10)], ms=420, bg=BLUE, fg=WHITE, accent=YELLOW)
 
 
 def hackathon():
@@ -232,7 +225,7 @@ def hackathon():
         def draw(p):
             lean, hands, blade = beats[k]
             crew = ""
-            for i, x in enumerate((78, 132)):
+            for i, x in enumerate((88, 148)):
                 hip = (x, 134)
                 a = math.radians(lean)
                 hx, hy = hip[0] + math.sin(a) * 28 + hands[0], hip[1] - math.cos(a) * 28 + hands[1]
@@ -241,14 +234,11 @@ def hackathon():
             hull = ink(p.line([(34, 132), (232, 132), (216, 162), (50, 162)], close=True), INK, 3.4, WHITE)
             hull += ink(p.line([(37, 141), (228, 141)]), INK, 2.2) + ink("M46 137l.1 .1M53 137l.1 .1M60 137l.1 .1", ORANGE, 3.6)
             hull += ink(p.write("> PYTHON GAME.PY" + ("_" if k % 2 else ""), 58, 156, 8), INK, 1.8)
-            cox = pigeon(p, 212, 124, 0, INK, WHITE, .9, face=-1, beak=ORANGE)
-            shout = ink(p.write("PUSH!", 206, 84, 11 if k == 1 else 9, "middle"), ORANGE, 2.6) + ink(p.line([(208, 90), (207, 98)]), ORANGE, 2.4) if k < 2 else ""
+            shout = ink(p.write("PUSH!", 214, 82, 12 if k == 1 else 10, "middle"), ORANGE, 2.8) + ink(p.line([(193, 86), (184, 90)]), ORANGE, 2.4) if k < 2 else ""
             sea = p.line([(16 + n * 9, 171 + (4 if (n + k) % 2 else -2)) for n in range(27)], True, .5)
-            return crew + hull + cox + shout + ink(sea, BLUE, 3)
+            return crew + hull + shout + ink(sea, BLUE, 3)
         return draw
-    return card("cv-5", "PUSH", "OCT 2026", "B.A.L.L.S. HACKATHON", ["PYTHON TERMINAL GAME IN 48 HOURS.", "TEAM OF 2, SAME BOAT, 1 LOUD PIGEON."],
-                None, [f(k) for k in range(4)], 230, accent=ORANGE,
-                alt="Push: a Python arcade game for the terminal, built in 48 hours by a team of 2 at the B.A.L.L.S. hackathon, October 2026. A pigeon shouts push.")
+    return dict(frames=[f(k) for k in range(4)], ms=230, accent=ORANGE)
 
 
 def survey():
@@ -271,9 +261,7 @@ def survey():
                     load += ink(p.line([(x - 8 + i * 8, y + 26), (x - 8 + i * 8, y + 26 - tall)], wob=.3), GREEN if i == 2 else INK, 4.4)
             return person(p, hip, lean=3, feet=(path[k], path[(k + 3) % 6]), hands=((-25, 27), (25, 27)), color=INK, skin=WHITE, hat=GREEN, mouth="flat") + load
         return draw
-    return card("cv-6", "TEST", "RESEARCH", "GREENWASHING SURVEY", ["CARRIED ANSWERS FROM ACROSS EGYPT", "TO PYTHON. WHO CAN SPOT FAKE GREEN?"],
-                works, [f(k) for k in range(6)], 150, accent=GREEN,
-                alt="Test: a greenwashing and renewable energy survey. Analysed answers from across Egypt in Python to see who can spot greenwashing, and charted the misinformation.")
+    return dict(scene=works, frames=[f(k) for k in range(6)], ms=150, accent=GREEN)
 
 
 def guild():
@@ -298,9 +286,7 @@ def guild():
             tune = note(p, 26 + k * 2, 82 - k * 2, YELLOW, .8) + note(p, 228 - k * 2, 74 + k * 2, PINK, .8)
             return crowd + tune + person(p, (132, y), feet=feet, hands=((-15, -23), (15, -23)), color=WHITE, skin=NIGHT, mouth="ouch" if k in (2, 3) else "smile") + ball
         return draw
-    return card("cv-7", "MERGE", "DEC 2026-NOW", "SOSA GUILD", ["EVENTS MANAGER. CARRIES THE PARTY", "FOR SOFTWARE ENGINEERING STUDENTS."],
-                None, [f(k) for k in range(5)], 200, bg=NIGHT, fg=WHITE, accent=PINK,
-                alt="Merge: events manager at SOSA, the LUT student guild, since December 2026. Plans and runs academic and social events for software and systems engineering students.")
+    return dict(frames=[f(k) for k in range(5)], ms=200, bg=NIGHT, fg=WHITE, accent=PINK)
 
 
 def zeyada():
@@ -332,9 +318,7 @@ def zeyada():
     css = ("@keyframes no{0%{opacity:1}58%,100%{opacity:0}}@keyframes ya{0%{opacity:0}58%,100%{opacity:1}}"
            ".no{animation:no 4.76s step-end infinite}.ya{opacity:0;animation:ya 4.76s step-end infinite}")
     face = f'<g class="no">{boil(says("SEVEN?", False), seed=3)}</g><g class="ya">{boil(says("7ABIBI!", True), seed=4)}</g>'
-    return card("cv-8", "WIP", "2026-NOW", "FOUNDER, ZEYADA.AI", ["TEACHING AI LANGUAGE, DIALECT AND", "CULTURE. STEP 1: 7 IS A LETTER (ح)."],
-                robot, [f(k) for k in range(7)], 170, bg=ORANGE, accent=WHITE, css=css, extra=face,
-                alt="Work in progress: founder of Zeyada.ai since 2026, concept stage. A context layer that helps AI adapt to the language, dialect and culture a person chooses, starting with Arabic. The robot learns that 7 is a letter, as in 7abibi.")
+    return dict(scene=robot, frames=[f(k) for k in range(7)], ms=170, bg=ORANGE, accent=WHITE, css=css, extra=face)
 
 
 # ---------------------------------------------------------------- things on this GitHub
@@ -368,9 +352,7 @@ def troll():
             out += ink(p.circle(x, y, 12.5), INK, 3, WHITE) + ink(f"M{x - 4} {y - 2}l.1 .1M{x + 4} {y - 2}l.1 .1", INK, 3.2)
             return out + ink(p.line([(x - 4, y + 4), (x, y + 6), (x + 4, y + 4)], True, .2), INK, 2)
         return draw
-    return card("repo-troll", "GAME", "JAVASCRIPT", "TROLL GAME", ["10 LEVELS. SOME GATES OPEN. SOME", "SAY 'TROLLED!' AND RESET YOU."],
-                None, [f(k) for k in range(9)], 380, bg=YELLOW, accent=INK,
-                alt="Troll game, JavaScript: 10 small puzzle levels. Some gates open. Some say trolled and reset you.")
+    return dict(frames=[f(k) for k in range(9)], ms=380, bg=YELLOW, accent=INK)
 
 
 def store():
@@ -390,9 +372,7 @@ def store():
             shine = "".join(p.line([(132 + math.cos(a) * 62, 104 + math.sin(a) * 50), (132 + math.cos(a) * 74, 104 + math.sin(a) * 60)]) for a in (3.5, 4.1, 4.71, 5.3, 5.9)) if k % 2 else ""
             return shoe(p, squeeze) + stand + ink(shine, BLUE, 3)
         return draw
-    return card("repo-kay", "DEMO", "HTML + CSS", "KAY STORE", ["A WHOLE ONLINE SHOE SHOP WITH", "NO SHOES. PLEASE DON'T PAY."],
-                None, [f(k) for k in range(10)], 150, accent=BLUE,
-                alt="KAY Store, HTML and CSS: a whole online shoe shop demo with no shoes. Please don't pay.")
+    return dict(frames=[f(k) for k in range(10)], ms=150, accent=BLUE)
 
 
 def meta():
@@ -406,11 +386,10 @@ def meta():
             if k > 3:
                 out += person(p, (138, 112), s=.5, feet=((-8, 38), (8, 38)), hands=((-14, -20), (14, -20)) if k % 2 else ((-16, 10), (16, 10)), color=WHITE, skin=BLUE, width=4.4)
             dip = 7 if k % 2 else 0
-            return out + pigeon(p, 208, 148 + dip * .4, 0, WHITE, BLUE, 1.15, face=-1) + ink("".join(p.line([(172 + dx, 138), (170 + dx * 1.8, 130)]) for dx in (-6, 2)) if dip else "", YELLOW, 2.6)
+            you = person(p, (206, GROUND - 38), face=-1, lean=-14, nod=-10, feet=((-7, 38), (8, 38)), hands=((-25, 13 + dip * .5), (-21, 19 - dip * .5)), color=WHITE, skin=BLUE, hat=ORANGE)
+            return out + you + ink("".join(p.line([(172 + dx, 138), (170 + dx * 1.8, 130)]) for dx in (-6, 2)) if dip else "", YELLOW, 2.6)
         return draw
-    return card("repo-this", "META", "PYTHON", "THIS README", ["PYTHON DREW EVERY LINE OF IT.", "THE PIGEON WORKS FOR CRUMBS."],
-                None, [f(k) for k in range(8)], 300, bg=BLUE, fg=WHITE, accent=YELLOW,
-                alt="This README, Python: every drawing here is made by Python. The pigeon works for crumbs.")
+    return dict(frames=[f(k) for k in range(8)], ms=300, bg=BLUE, fg=WHITE, accent=YELLOW)
 
 
 # ---------------------------------------------------------------- things I'm into
@@ -418,8 +397,8 @@ def meta():
 def into():
     w, h, hold = 400, 300, 2.3
     signs = [("THINGS I'M", "INTO:"), ("AI THAT LEAVES", "NOBODY OUT"), ("HOW PEOPLE", "THINK"), ("RUNNING", "+ HYROX"), ("DRUMS", "(VERY SOON)"),
-             ("ROPES, HOOKS", "+ CAMPING"), ("PIGEONS,", "APPARENTLY")]
-    piles = [(-128, 172, -9), (120, 178, 8), (-70, 186, 5), (142, 164, -12), (-146, 160, 14), (78, 188, -4), (0, 0, 0)]
+             ("ROPES, HOOKS", "+ CAMPING")]
+    piles = [(-128, 172, -9), (120, 178, 8), (-70, 186, 5), (142, 164, -12), (-146, 160, 14)]
     loop = hold * len(signs)
 
     def sheet(k):
@@ -444,7 +423,7 @@ def into():
                     f".q{k}{{transform-origin:200px 71px;animation:q{k} {loop:.1f}s infinite}}")
         pages += f'<g class="q{k}">{sheet(k)}</g>'
     return poster("into", w, h, pages + boil(me, seed=61), css, "Things I'm into, on paper signs: AI that leaves nobody out, how people think, running and Hyrox, drums very soon, "
-                  "ropes, hooks and camping, and pigeons, apparently.", ORANGE, seed=9)
+                  "ropes, hooks and camping.", ORANGE, seed=9)
 
 
 def drums():
@@ -499,11 +478,11 @@ def drums():
 
 # ---------------------------------------------------------------- on repeat
 
-def fit(p, text, x, y, size, room, color):
+def fit(p, text, x, y, size, room, color, thick=0):
     """Marker text that shrinks to fit. Returns (drawing, width). Scripts the marker can't write use the reader's own font."""
     if spell(text) is not None:
         size = min(size, size * room / max(measure(text, size), 1))
-        return ink(p.write(text, x, y, size), color, round(size * .19, 1)), measure(text, size)
+        return ink(p.write(text, x, y, size), color, thick or round(size * .19, 1)), measure(text, size)
     size = min(size * 1.4, room / len(text) / .5)
     font = "'Marker Felt','Geeza Pro','Segoe UI',Tahoma,sans-serif"
     return (f'<text x="{x}" y="{y}" font-size="{size:.0f}" font-weight="700" fill="{color}" font-family="{font}" '
@@ -540,29 +519,63 @@ def songs(picks):
     def dj(k):
         def draw(p):
             nod = (0, 3, 5, 3)[k]
-            x, y = 148, 66 + nod * .5
-            out = pigeon(p, x, y, 0, INK, WHITE, 1.35, beak=ORANGE, nod=nod)
-            hx, hy = x + 11 * 1.35, y - 9 * 1.35 + nod
-            out += ink(p.line([(hx - 8, hy + 1), (hx - 7, hy - 10), (hx + 3, hy - 13), (hx + 10, hy - 6)], True, .3), INK, 3.6) + ink(p.circle(hx - 2, hy + 2, 5, .2), INK, 2.6, ORANGE)
-            out += ink(p.line([(x - 4, y + 9), (x - 5, y + 13)]) + p.line([(x + 4, y + 9), (x + 6, y + 13)]), ORANGE, 3)
+            s, x, y = 1.3, cx, 101 + nod
+            up = ((-22, -20), (-20, -25), (-17, -28), (-20, -25))[k], ((17, -28), (20, -25), (22, -20), (20, -25))[k]
+            out = person(p, (x, y), s=s, hands=up, elbows=(-1, 1), color=INK, skin=WHITE, width=2.9)
+            hy = y - 43.5 * s
+            out += ink(p.line([(x - 13, hy + 1), (x - 11, hy - 10), (x, hy - 16), (x + 11, hy - 10), (x + 13, hy + 1)], True, .3), INK, 3.8)
+            out += "".join(ink(p.line([(x + side * 13, hy - 3), (x + side * 13, hy + 5)], wob=.3), c, t) for side in (-1, 1) for c, t in ((INK, 9), (ORANGE, 4.6)))
             return out + note(p, 50 + k * 2, 66 - k * 5, ORANGE, .9) + note(p, 226 - k, 60 - ((k + 2) % 4) * 5, BLUE, .8)
         return draw
     css = f"@keyframes spin{{to{{transform:rotate(360deg)}}}}.v{{transform-origin:{cx}px {cy}px;animation:spin 5s linear infinite}}" + flip_css("m", 4, 160)
     said = "; ".join(f"{label.lower()}: {title} by {artist}" + (f", {plays} plays" if plays else "") for label, title, artist, plays in picks)
-    return poster("songs", w, h, f'<g class="v">{record(Hand(44))}</g>' + boil(words, seed=46) + flip("m", [dj(k)(Hand(90 + k)) for k in range(4)]), css,
+    return poster("songs", w, h, flip("m", [dj(k)(Hand(90 + k)) for k in range(4)]) + f'<g class="v">{record(Hand(44))}</g>' + boil(words, seed=46), css,
                   f"On repeat. {said}. Picked by a Python script.", PAPER, edge=INK, still=",.m0")
 
 
-POSTERS = {"hello": hello, "cv-0": log, "cv-1": freelance, "cv-2": hack_club, "cv-3": model_un, "cv-4": university, "cv-5": hackathon,
-           "cv-6": survey, "cv-7": guild, "cv-8": zeyada, "repo-troll": troll, "repo-kay": store, "repo-this": meta, "into": into, "drums": drums}
+DRAWINGS = {"freelance": freelance,
+            "hack-club": hack_club,
+            "iepmun": model_un,
+            "lut": university,
+            "balls-hackathon": hackathon,
+            "greenwashing-survey": survey,
+            "sosa": guild,
+            "zeyada": zeyada,
+            "troll-game": troll,
+            "kay-store": store,
+            "this-readme": meta}
 
 
 def save(name, svg):
     IMAGES.mkdir(exist_ok=True)
     (IMAGES / f"{name}.svg").write_text(svg, encoding="utf-8")
-    print(f"{name:11}{len(svg) / 1000:5.0f} kB")
+    print(f"{name:24}{len(svg) / 1000:5.0f} kB")
+
+
+def picture(name, width, alt, link=""):
+    tag = f'<img src="images/{name}.svg" width="{width}" alt="{escape(alt)}" />'
+    return f'<a href="{escape(link)}">{tag}</a>' if link else tag
+
+
+def cards():
+    """Draws every entry of cards.json and lists them in the README in the same order."""
+    readme = IMAGES.parent / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    for section, entries in json.loads((Path(__file__).parent / "cards.json").read_text(encoding="utf-8")).items():
+        row = []
+        if section == "cv":
+            save("cv", log(len(entries)))
+            row.append(picture("cv", 265, f"My CV in {len(entries)} commits. 0 rollbacks."))
+        for k, entry in enumerate(entries):
+            look = DRAWINGS[entry["name"]]() if entry["name"] in DRAWINGS else stock(k)
+            save(f"{section}-{entry['name']}", card(entry, **look))
+            row.append(picture(f"{section}-{entry['name']}", 265, entry["alt"], entry.get("link", "")))
+        block = "\n".join(" ".join(row[i:i + 3]) for i in range(0, len(row), 3))
+        text = re.sub(f"(<!-- {section}:start -->\n).*?(\n<!-- {section}:end -->)", lambda m: m[1] + block + m[2], text, flags=re.S)
+    readme.write_text(text, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    for name, draw in POSTERS.items():
+    for name, draw in {"hello": hello, "into": into, "drums": drums}.items():
         save(name, draw())
+    cards()

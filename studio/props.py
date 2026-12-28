@@ -1,4 +1,4 @@
-"""Things that live in the drawings: a pigeon, a laptop, and a paint box."""
+"""Things that live in the drawings: a laptop, a sauna, a camel, and a paint box."""
 from doodle import ink, measure
 
 INK, PAPER, WHITE = "#141414", "#f6f1e6", "#ffffff"
@@ -8,25 +8,6 @@ GREEN, PINK = "#2a8a4a", "#ff7ab6"
 
 def smoke(h, x, y, c, thick=2.6):
     return ink(h.line([(x, y), (x - 5, y - 9), (x + 4, y - 17), (x - 3, y - 27), (x + 5, y - 36)], True, 1.6), c, thick)
-
-
-def pigeon(h, x, y, wing, c, bg, s=1.0, thick=3, face=1, beak="#ffc832", nod=0):
-    """wing: 1 is up, -1 is down, 0 is folded."""
-    def p(a, b):
-        return x + a * s * face, y + b * s + (nod if a > 8 else 0)
-    body = h.line([p(-17, -3), p(-8, 6), p(6, 7), p(14, -1), p(15, -9), p(10, -14), p(5, -9), p(-4, -6)], True, .5 * s, True)
-    out = ink(h.line([p(-15, -2), p(-27, -5), p(-26, 1), p(-14, 2)], wob=.6 * s), c, thick, bg) + ink(body, c, thick, bg)
-    tip = {1: (-9, -27), -1: (-9, 19), 0: (-14, 1)}[wing]
-    out += ink(h.line([p(4, -4), p(tip[0] * .3 + 2, tip[1] * .7), p(*tip), p(-7, -2 if wing >= 0 else 2)], True, .6 * s, True), c, thick, bg)
-    out += ink(h.line([p(15, -9), p(22, -7), p(15, -6)], wob=.3), beak, 2.4 * s, beak)
-    ex, ey = p(11, -10)
-    return out + ink(f"M{ex:.1f} {ey:.1f}l.1 .1", c, 3 * s)
-
-
-def splat(h, x, y, c, s=1.0, fill=None):
-    pts = [(-9, 0), (-5, -3), (0, -2), (4, -4), (9, 0), (5, 2), (0, 1.4), (-5, 2.4)]
-    d = h.line([(x + a * s, y + b * s) for a, b in pts], True, .6, True)
-    return ink(d, c, 2.5 * s, fill or c) + ink(f"M{x - 14 * s:.1f} {y - 3 * s:.1f}l.1 .1M{x + 14 * s:.1f} {y - 2 * s:.1f}l.1 .1", c, 3.4 * s)
 
 
 def note(h, x, y, c, s=1.0, thick=3):

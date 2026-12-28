@@ -198,7 +198,7 @@ def main():
         if git("status", "--porcelain", "--untracked-files=no"):
             git("commit", "--quiet", "-m", "New song on repeat")
             git("push", "--quiet")
-            print("Pushed. The pigeon has a new favourite.")
+            print("Pushed. The README has new songs.")
         else:
             print("Same songs as last time.")
 

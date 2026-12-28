@@ -1,0 +1,97 @@
+{
+  "cv": [
+    {
+      "name": "freelance",
+      "tag": "INIT",
+      "corner": "2021-2023",
+      "title": "FREELANCE DEV + DESIGNER",
+      "lines": ["PULLED LANDING PAGES AND WEB", "SHOPS LIVE FOR REAL CLIENTS."],
+      "alt": "Init: freelance developer and designer, 2021 to 2023"
+    },
+    {
+      "name": "hack-club",
+      "tag": "FEAT",
+      "corner": "2024-2026",
+      "title": "HACK CLUB ALEXANDRIA",
+      "lines": ["FOUNDED IT. PUSHED 20+ PEOPLE", "INTO CODING, WORKSHOP BY WORKSHOP."],
+      "alt": "Feat: founder of Hack Club Alexandria, 2024 to 2026"
+    },
+    {
+      "name": "greenwashing-survey",
+      "tag": "TEST",
+      "corner": "2025-2026",
+      "title": "GREENWASHING SURVEY",
+      "lines": ["CARRIED ANSWERS FROM ACROSS EGYPT", "TO PYTHON. WHO CAN SPOT FAKE GREEN?"],
+      "alt": "Test: greenwashing survey, 2025 to 2026, answers from across Egypt analysed in Python"
+    },
+    {
+      "name": "iepmun",
+      "tag": "FIX",
+      "corner": "2025-2026",
+      "title": "IT + MEDIA, IEPMUN",
+      "lines": ["DRAGGED A MODEL UN'S TECH THROUGH", "10 COMMITTEE SESSIONS. NOTHING DIED."],
+      "alt": "Fix: IT and media at the IEPMUN Model UN conference, 2025 to 2026"
+    },
+    {
+      "name": "lut",
+      "tag": "BUILD",
+      "corner": "2026-2029",
+      "title": "LUT UNIVERSITY",
+      "lines": ["BSC SOFTWARE + SYSTEMS ENGINEERING.", "STUDY, SLEEP, STACK, REPEAT."],
+      "alt": "Build: LUT University, software and systems engineering, 2026 to 2029"
+    },
+    {
+      "name": "balls-hackathon",
+      "tag": "PUSH",
+      "corner": "OCT 2026",
+      "title": "B.A.L.L.S. HACKATHON",
+      "lines": ["PYTHON TERMINAL GAME IN 48 HOURS.", "TEAM OF 2, SAME BOAT."],
+      "alt": "Push: B.A.L.L.S. hackathon, Python terminal game in 48 hours, October 2026"
+    },
+    {
+      "name": "sosa",
+      "tag": "MERGE",
+      "corner": "DEC 2026-NOW",
+      "title": "SOSA GUILD",
+      "lines": ["EVENTS MANAGER. CARRIES THE PARTY", "FOR SOFTWARE ENGINEERING STUDENTS."],
+      "alt": "Merge: events manager at SOSA Guild since December 2026"
+    },
+    {
+      "name": "zeyada",
+      "tag": "WIP",
+      "corner": "2026-NOW",
+      "title": "FOUNDER, ZEYADA.AI",
+      "lines": ["TEACHING AI LANGUAGE, DIALECT AND", "CULTURE. STEP 1: 7 IS A LETTER (ح)."],
+      "alt": "Work in progress: founder of Zeyada.ai, teaching AI language, dialect and culture"
+    }
+  ],
+  "projects": [
+    {
+      "name": "kay-store",
+      "tag": "DEMO",
+      "corner": "HTML + CSS",
+      "title": "KAY STORE",
+      "lines": ["A WHOLE ONLINE SHOE SHOP WITH", "NO SHOES. PLEASE DON'T PAY."],
+      "alt": "KAY Store, HTML and CSS: a whole online shoe shop with no shoes",
+      "link": "https://pilotwar81.github.io/KAY-Store-demo-/"
+    },
+    {
+      "name": "troll-game",
+      "tag": "GAME",
+      "corner": "JAVASCRIPT",
+      "title": "TROLL GAME",
+      "lines": ["10 LEVELS. SOME GATES OPEN. SOME", "SAY 'TROLLED!' AND RESET YOU."],
+      "alt": "Troll game, JavaScript: 10 levels, some gates open, some say trolled and reset you",
+      "link": "https://github.com/Pilotwar81/sprig/blob/Automated-PR-1781687673621/games/troll-game.js"
+    },
+    {
+      "name": "this-readme",
+      "tag": "META",
+      "corner": "PYTHON",
+      "title": "THIS README",
+      "lines": ["PYTHON DREW EVERY LINE OF IT.", "THE CODE IS IN THE STUDIO FOLDER."],
+      "alt": "This README, Python: Python drew every line of it",
+      "link": "studio"
+    }
+  ]
+}
