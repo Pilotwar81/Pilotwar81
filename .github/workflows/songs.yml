@@ -1,0 +1,24 @@
+name: songs
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  look:
+    if: vars.LASTFM_USER != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for a new favourite
+        env:
+          LASTFM_USER: ${{ vars.LASTFM_USER }}
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+        run: |
+          git config user.name "the pigeon"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 studio/songs.py --push
