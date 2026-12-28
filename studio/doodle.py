@@ -24,7 +24,7 @@ ALPHABET = {
     "F": "5,0 0,0 0,10;0,4.9 4,4.8",
     "G": "~5.6,1.7 3.6,0 1.1,1.2 0,5 1.1,8.8 3.4,10 5.4,9 5.8,5.7;3.5,5.6 5.9,5.5",
     "H": "0,0 0,10;5.6,0 5.6,10;0,5 5.6,4.9",
-    "I": ".3,0 .3,10",
+    "I": ".6,0 .6,10",
     "J": "~4.2,0 4.2,7.2 3.2,9.7 1.4,9.9 0,8",
     "K": "0,0 0,10;5.2,0 .1,5.7;1.9,4.1 5.6,10",
     "L": "0,0 0,10 5,10",
@@ -90,7 +90,12 @@ MARKS = {c: list(_strokes(s)) for c, s in ACCENTS.items()}
 
 
 def _width(ch):
-    return max(x for _, pts in GLYPHS[ch] for x, _ in pts)
+    return 1.2 if ch == "I" else max(x for _, pts in GLYPHS[ch] for x, _ in pts)
+
+
+def _gap(size):
+    """Small letters need more air between them: the pen gets fat compared to the letter."""
+    return 2.1 + .8 * min(1, max(0, (22 - size) / 10))
 
 
 def spell(text):
@@ -104,9 +109,9 @@ def spell(text):
     return out
 
 
-def measure(text, size, gap=2.1):
+def measure(text, size, gap=None):
     """How wide a line of marker text will be, in pixels."""
-    letters = spell(text) or []
+    letters, gap = spell(text) or [], gap or _gap(size)
     width = sum(3.6 if c == " " else _width(c) + gap for c, _ in letters)
     return max(0, width - gap) * size / 10
 
@@ -149,9 +154,9 @@ class Hand:
     def box(self, x, y, w, h, wob=1.2):
         return self.line([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], close=True, wob=wob)
 
-    def write(self, text, x, y, size, anchor="start", gap=2.1, tilt=0.0):
+    def write(self, text, x, y, size, anchor="start", gap=None, tilt=0.0):
         """Marker text. (x, y) is the baseline. Returns one path."""
-        letters, s = spell(text) or [], size / 10
+        letters, s, gap = spell(text) or [], size / 10, gap or _gap(size)
         x -= measure(text, size, gap) * {"start": 0, "middle": .5, "end": 1}[anchor]
         d, x0 = "", x
         for ch, marks in letters:
