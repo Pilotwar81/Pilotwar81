@@ -63,7 +63,7 @@ What I do when the laptop is closed, and the hobby that comes next.
 
 ## On repeat
 
-My most played song in Arabic, in English and without lyrics. Play count decides, not me.
+My top songs right now: one Arabic, one English, one without lyrics. Updated every Sunday.
 
 <!-- songs:start -->
 <img src="images/songs.svg" width="805" alt="On repeat. Arabic: 007 by Abo El Anwar. English: All I Want for Christmas Is You by Mariah Carey. No lyrics: El Odissa by EL Waili" />
