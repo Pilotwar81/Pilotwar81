@@ -386,7 +386,7 @@ def meta():
             if k > 3:
                 out += person(p, (138, 112), s=.5, feet=((-8, 38), (8, 38)), hands=((-14, -20), (14, -20)) if k % 2 else ((-16, 10), (16, 10)), color=WHITE, skin=BLUE, width=4.4)
             dip = 7 if k % 2 else 0
-            you = person(p, (206, GROUND - 38), face=-1, lean=-14, nod=-10, feet=((-7, 38), (8, 38)), hands=((-25, 13 + dip * .5), (-21, 19 - dip * .5)), color=WHITE, skin=BLUE, hat=ORANGE)
+            you = person(p, (206, GROUND - 38), face=-1, lean=-14, nod=-10, feet=((-7, 38), (8, 38)), hands=((-25, 13 + dip * .5), (-21, 19 - dip * .5)), color=WHITE, skin=BLUE, hat=YELLOW)
             return out + you + ink("".join(p.line([(172 + dx, 138), (170 + dx * 1.8, 130)]) for dx in (-6, 2)) if dip else "", YELLOW, 2.6)
         return draw
     return dict(frames=[f(k) for k in range(8)], ms=300, bg=BLUE, fg=WHITE, accent=YELLOW)
