@@ -178,8 +178,8 @@ def ink(d, color, width, fill="none", extra=""):
 
 def flip_css(name, n, ms, loop="infinite"):
     """CSS for a flipbook with n pages, ms milliseconds each."""
-    # each page stays up a hair too long, so there is never a blank frame between two pages
-    css = f"@keyframes {name}{{0%{{visibility:visible}}{100 / n + .7:.3f}%,100%{{visibility:hidden}}}}"
+    # each page stays up 3 ms too long, so there is never a blank frame between two pages
+    css = f"@keyframes {name}{{0%{{visibility:visible}}{100 * (ms + 3) / (n * ms):.3f}%,100%{{visibility:hidden}}}}"
     css += f".{name}{{visibility:hidden;animation:{name} {n * ms}ms step-end {loop}}}"
     # start a third of the way into page 0, so the very first paint shows exactly one page
     return css + "".join(f".{name}{k}{{animation-delay:{(k - n - .3) * ms:.0f}ms}}" for k in range(n))

@@ -22,7 +22,7 @@ def block(rows,x,y,fs,lh,cls):
     return f'<text class="{cls}" xml:space="preserve" font-size="{fs}">'+"".join(f'<tspan x="{x}" y="{y+i*lh}">{escape(r)}</tspan>' for i,r in enumerate(rows) if r.strip())+'</text>'
 def cyc(css,name,n,ms):
     """n frames looping forever, frame k gets class name+k"""
-    css.append(f"@keyframes {name}{{0%{{opacity:1}}{100/n+.5:.4f}%{{opacity:0}}100%{{opacity:0}}}}")
+    css.append(f"@keyframes {name}{{0%{{opacity:1}}{100*(ms+3)/(n*ms):.4f}%{{opacity:0}}100%{{opacity:0}}}}")
     for k in range(n):css.append(f".{name}{k}{{opacity:0;animation:{name} {n*ms}ms step-end {(k-n-.3)*ms:.0f}ms infinite}}")
 def slot(css,cls,a,b,L):
     k=("0%{opacity:0}" if a>0 else "")+f"{a/L*100:.2f}%{{opacity:1}}"+(f"{b/L*100:.2f}%{{opacity:0}}" if b<L else "")+f"100%{{opacity:{0 if b<L else 1}}}"
